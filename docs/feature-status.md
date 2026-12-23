@@ -22,6 +22,7 @@ A feature becomes **TESTED** only after a real test passes. The Evidence column 
 | Folder structure, documents | IMPLEMENTED | Created in Stage 2. Not a code feature, nothing to test |
 | Probe script `.github/scripts/disk_probe.sh` | TESTED | Ran in the author's cloud workspace on 2026-12-22, and on a GitHub runner in Disk probe run #1 on 2026-12-23. Produced the expected before and after results |
 | Disk-probe workflow | TESTED | Disk probe run #1 on 2026-12-23 succeeded (2 min 33 s). Results in [known-limitations.md](known-limitations.md) |
+| Chromium source probe (script and workflow) | IMPLEMENTED | Script logic checked locally with stand-in tools only (success, failure, stop-after-fetch, timeout paths). **Not run on GitHub yet**, so the real fetch commands are unproven |
 | Chromium build on any machine | NOT STARTED | Stage 3. Blocked on finding a build machine |
 
 ## Browser features

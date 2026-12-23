@@ -24,6 +24,17 @@ If the first run reports "Actions are disabled", open **Settings > Actions > Gen
 
 Costs: public repositories use standard runners at no charge. For a private repository, runs use your account's monthly free minutes. A normal probe run takes a few minutes.
 
+## 1b. Run the Chromium source probe (Stage 3 test)
+
+This measures how much disk and time it takes to download Chromium's Android source without history, install its build dependencies and run its download hooks. It does **not** build Chromium.
+
+1. Go to **Actions > Chromium source probe > Run workflow**.
+2. Leave both options as they are and tap the green **Run workflow** button. (Tick "Only download the source" to skip dependencies and hooks.)
+3. Expect roughly one to three hours (estimate). The run continues on GitHub even if you close the phone. GitHub stops any job at 6 hours; this one stops itself at 5 hours 40 minutes so the report still appears.
+4. When it ends, open the run and its **Summary** page. A table shows each phase's result, time and disk used. Send a screenshot.
+
+The source it downloads is the tip of Chromium's main branch, not a release. A release version is chosen later.
+
 ## 2. Build machine (later stages)
 
 Chromium cannot be compiled on a phone. These are Chromium's published requirements, not WEBCYBER's:
