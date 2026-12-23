@@ -1,0 +1,56 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+secrets/
+.dev.vars
+keystore.properties
+google-services.json
+service-account*.json
+
+# --- Chromium checkout and build output (very large) ---
+/chromium/
+/depot_tools/
+/src/chromium/
+.gclient
+.gclient_entries
+.gclient_previous_sync_commits
+out/
+**/out/Default/
+*.ninja_log
+*.ninja_deps
+
+# --- Build products ---
+*.apk
+*.aab
+*.msi
+*.exe
+*.deb
+*.rpm
+*.zip
+*.tar.gz
+probe-results/
+
+# --- Node / backend ---
+node_modules/
+.wrangler/
+dist/
+coverage/
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+
+# --- Editors and OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

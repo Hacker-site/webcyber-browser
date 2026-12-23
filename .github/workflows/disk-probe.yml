@@ -1,0 +1,61 @@
+# WEBCYBER Browser - Stage 2 runner resource probe.
+#
+# PURPOSE: measure what a free GitHub-hosted runner offers (disk, CPU, RAM, OS,
+# architecture) and compare it with Chromium's published minimum requirements.
+#
+# NOT a build test. This workflow does NOT download Chromium source, does NOT build
+# anything and uses no paid service. It runs only when started by hand, and a normal
+# run takes a few minutes.
+
+name: Disk probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      free_space:
+        description: "Also remove preinstalled tools (Android SDK, .NET, Haskell, CodeQL) from the temporary runner and measure again"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe ubuntu-latest
+    # Standard GitHub-hosted runner. Free for public repositories; for private
+    # repositories it draws on the monthly free minutes of the account.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository (this project only, not Chromium)
+        uses: actions/checkout@v4
+
+      - name: Probe 1 - runner as delivered
+        run: bash .github/scripts/disk_probe.sh before probe-results
+
+      - name: Free disk space by removing preinstalled tools
+        if: ${{ inputs.free_space }}
+        run: |
+          echo "Free space before cleanup:"
+          df -h / /mnt 2>/dev/null || df -h /
+          # These directories belong to the temporary runner VM, not to this repository.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+                      /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          sudo apt-get clean || true
+          echo "Free space after cleanup:"
+          df -h / /mnt 2>/dev/null || df -h /
+
+      - name: Probe 2 - after cleanup
+        if: ${{ inputs.free_space }}
+        run: bash .github/scripts/disk_probe.sh after probe-results
+
+      - name: Upload measurements
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: disk-probe-results
+          path: probe-results/
+          if-no-files-found: warn
+          retention-days: 14
