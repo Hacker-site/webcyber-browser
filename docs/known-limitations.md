@@ -11,12 +11,12 @@ Last updated: 2026-12-23 (Stage 2). Entries marked **Published** come from offic
 | GitHub free standard runner | Public repository: 4 CPU, 16 GB RAM, 14 GB SSD listed. Private: 2 CPU, 8 GB RAM. **The measured disk was larger than the listed 14 GB** (see probe results) | Published (GitHub runner reference); disk figure contradicted by measurement |
 | GitHub job limits | 6 hours per job, 10 GB cache per repository | Published (GitHub Actions limits) |
 | GitHub usage terms | Actions may be used only for producing, testing, deploying or publishing the repository's project, and must not place a disproportionate burden on GitHub | Published (GitHub additional product terms) |
-| Free runner disk vs requirement | Measured on run #1 (2026-12-23): 86 GB free as delivered, 116 GB after removing preinstalled tools. That is only about 16 GB above the 100 GB minimum, and Chromium source plus build output may need more than that. **Not proven** | Measured; build outcome unknown |
+| Free runner disk vs requirement | Measured: 116 GB free after cleanup in the Disk probe, but only 90 GB at the start of Chromium source probe run #2 on the same cleanup. The free space varies between runs. After source, dependencies and hooks, 43 GB remained. Whether a build fits in that is **not proven** | Measured; build outcome unknown |
 | Oracle Always Free | 2 ARM CPU, 12 GB RAM, 200 GB disk, but ARM, and Android builds need x86-64 | Published (Oracle) |
 | Owner's hardware | The owner has no x86-64 computer with 16 GB RAM and 100 GB free disk | Stated by owner, 2026-12-22 |
 | Full build time on a 4-CPU machine | 12 to 30 hours for a first build | Estimate |
 
-**Consequence:** the probe shows a free runner can reach Chromium's published disk, RAM and architecture minimums, with little disk headroom. It does not show that a build fits or finishes: a first build on 4 CPUs is estimated at 12 to 30 hours, a job is cut off after 6 hours, and the repository cache is limited to 10 GB. Whether build progress can be carried between jobs within free limits is the open question for Stage 3.
+**Consequence:** a free runner can download Chromium's Android source and run its dependency and hook steps in about 9 minutes, leaving about 43 GB of disk (Chromium source probe, run #2). That is not a build. The size of the build output, the build time on 4 CPUs (estimated 12 to 30 hours), the 6-hour job limit and the 10 GB cache limit are still unresolved. Whether build progress can be carried between jobs within free limits is the open question for the next test.
 
 ## Disk-probe results
 
@@ -45,10 +45,34 @@ Reading the results:
 
 - A "16 GB" runner reports 15.6 GB to the kernel, so the strict 16 GB check fails by rounding. In practice the runner is the 16 GB class.
 - Both hosts answered, so Chromium's source and storage servers are reachable from the runner. A 400 from the storage host's root address is a normal reply and not a block.
-- The runner's operating system is Ubuntu 26.04. Chromium's guide names Ubuntu (infrastructure on 22.04) as the main platform. Whether Chromium's dependency installer supports 26.04 is unverified; a container with a supported Ubuntu version may be needed (Estimate).
+- The runner's operating system is Ubuntu 26.04. Chromium's guide names Ubuntu (infrastructure on 22.04) as the main platform. Chromium's dependency installer exited with status 0 on 26.04 in run #2 (see the source probe results below). Its log has not been reviewed, and a successful build is the real proof.
 - The run showed a warning that some actions use the deprecated Node.js 20. It did not fail the run. The action versions in the workflow should be updated later.
 
 The probe compares published minimums only. **A passing probe does not mean Chromium can be built.**
+
+## Chromium source probe results
+
+Source: GitHub Actions workflow "Chromium source probe", 2026-12-23, public repository, runner `ubuntu-latest` (Ubuntu 26.04, 4 CPU, 15.6 GB RAM). Numbers are copied from the run Summary pages. Run #1 was started with the "Only download the source" option ticked by mistake, so it measured the fetch only. Run #2 (commit `25f6618`) ran all five phases.
+
+| Phase | Result | Time (min) | Disk used (GB) | Free disk after (GB) |
+| --- | --- | --- | --- | --- |
+| depot_tools | ok | 0.0 | 0 | 90 |
+| stable_version | ok | 0.0 | 0 | 90 |
+| fetch (no history, Android) | ok | 7.4 | 44 | 46 |
+| build_deps | ok | 1.0 | 1 | 45 |
+| hooks | ok | 0.2 | 2 | 43 |
+
+Run #1, fetch only: 8.6 minutes, 44 GB used, free disk 116 GB before and 72 GB after.
+
+What this shows:
+
+- Source, dependencies and hooks together used 47 GB in run #2 and took about 9 minutes. That is much faster than the earlier estimate of 30 minutes or more for the download.
+- 43 GB of free disk remained for build output. The size of an Android arm64 build output was not measured. It may not fit in 43 GB (Estimate; to be measured).
+- Starting free disk was 116 GB in the Disk probe and run #1, but 90 GB in run #2. Do not plan on the larger figure.
+- "ok" means the command exited with status 0. The log tails are in the run's artifact `chromium-source-probe-results`; they have not been reviewed here.
+- The checkout is the tip of Chromium's main branch, not a release. The release dashboard reported Android stable 159.0.8154.112 (informational, not yet pinned).
+- No build was attempted. These results do not show that Chromium can be built.
+
 
 ## Product limitations
 
