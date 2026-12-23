@@ -35,6 +35,17 @@ This measures how much disk and time it takes to download Chromium's Android sou
 
 The source it downloads is the tip of Chromium's main branch, not a release. A release version is chosen later.
 
+## 1c. Run the Android build test (Stage 3)
+
+This tries to build Chromium for Android (arm64) on the free runner, for up to 5 hours 10 minutes, and then stops cleanly. It does not publish anything.
+
+1. Go to **Actions > Chromium build probe > Run workflow**.
+2. Leave the option as it is and tap the green **Run workflow** button.
+3. Expect about 5 hours 30 minutes (the run stops itself). The run continues on GitHub even if you close the phone.
+4. When it ends, open the run and its **Summary** page. Under "Android build (time-boxed test)" you see how far the build got, the size of the build folder, the smallest free disk and whether an APK was produced. Send a screenshot of the whole Summary.
+
+A build that is stopped by the time limit is a normal result. If an APK was produced, it appears under **Artifacts** as `webcyber-test-apk`. It is a test build signed with a test key, built from the tip of Chromium's main branch. It is not a WEBCYBER release.
+
 ## 2. Build machine (later stages)
 
 Chromium cannot be compiled on a phone. These are Chromium's published requirements, not WEBCYBER's:

@@ -1,0 +1,73 @@
+# WEBCYBER Browser - Stage 3 time-boxed Android build test.
+#
+# PURPOSE: find out whether a free GitHub runner can build Chromium for Android, and if
+# not, how far it gets and how much disk the build uses. It downloads the source
+# (about 10 minutes), then builds for up to 5 hours 10 minutes and stops cleanly.
+#
+# A build that is stopped by the time limit is a NORMAL result, not a failure of the test.
+# Any APK it produces is a TEST build signed with a test key, not a release. Uses only the
+# free standard runner and starts only when run by hand.
+
+name: Chromium build probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      free_space:
+        description: "Remove preinstalled tools (Android SDK, .NET, Haskell, CodeQL) from the temporary runner first"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-probe:
+    name: Build probe ubuntu-latest
+    runs-on: ubuntu-latest
+    # GitHub's hard limit is 360 minutes. Setup takes about 15 minutes and the build stops
+    # itself after 310 minutes, so there is time left to write the report and upload results.
+    timeout-minutes: 350
+    steps:
+      - name: Check out this repository (scripts and build arguments only, not Chromium)
+        uses: actions/checkout@v4
+
+      - name: Free disk space by removing preinstalled tools
+        if: ${{ inputs.free_space }}
+        run: |
+          echo "Free space before cleanup:"; df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+                      /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          sudo apt-get clean || true
+          echo "Free space after cleanup:"; df -h /
+
+      - name: Fetch source, install dependencies, run hooks, then build (measured)
+        env:
+          BUILD_ANDROID: "1"
+          BUILD_MINUTES: "310"
+        run: bash .github/scripts/chromium_source_probe.sh run
+
+      - name: Report (also runs after a failure or timeout)
+        if: ${{ always() }}
+        env:
+          BUILD_ANDROID: "1"
+        run: bash .github/scripts/chromium_source_probe.sh report
+
+      - name: Upload results and log tails
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-build-probe-results
+          path: source-probe-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload test APK (only if a build finished)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: webcyber-test-apk
+          path: build-output/
+          if-no-files-found: ignore
+          retention-days: 7

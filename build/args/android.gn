@@ -1,0 +1,11 @@
+# WEBCYBER Browser - GN arguments for the Android build test (arm64).
+# Copied to out/Default/args.gn by .github/scripts/chromium_source_probe.sh.
+# These reduce build time and disk use; they are a test configuration, not a release one.
+target_os = "android"
+target_cpu = "arm64"
+is_debug = false
+symbol_level = 0
+blink_symbol_level = 0
+treat_warnings_as_errors = false
+android_static_analysis = "off"
+dcheck_always_on = false

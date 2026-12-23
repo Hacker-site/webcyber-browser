@@ -23,6 +23,7 @@ A feature becomes **TESTED** only after a real test passes. The Evidence column 
 | Probe script `.github/scripts/disk_probe.sh` | TESTED | Ran in the author's cloud workspace on 2026-12-22, and on a GitHub runner in Disk probe run #1 on 2026-12-23. Produced the expected before and after results |
 | Disk-probe workflow | TESTED | Disk probe run #1 on 2026-12-23 succeeded (2 min 33 s). Results in [known-limitations.md](known-limitations.md) |
 | Chromium source probe (script and workflow) | TESTED | Run #2 on GitHub, 2026-12-23: all five phases exited with status 0 (source 44 GB, about 9 minutes in total). Log tails not yet reviewed. Results in [known-limitations.md](known-limitations.md) |
+| Android build probe (workflow `chromium-build-probe.yml`, arguments `build/args/android.gn`) | IMPLEMENTED | Script logic checked locally with stand-in tools only (build success, time limit, build failure, gn failure). **Not run on GitHub yet**; the real build commands and GN arguments are unproven |
 | Chromium build on any machine | NOT STARTED | Stage 3. Blocked on finding a build machine |
 
 ## Browser features
